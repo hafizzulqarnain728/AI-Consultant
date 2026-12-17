@@ -19,7 +19,8 @@ from groq import APIError, Groq, RateLimitError
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 AVAILABLE_MODELS = ["openai/gpt-oss-120b"]
 
-MAX_DATA_SUMMARY_CHARS = 6000
+MAX_DATA_SUMMARY_CHARS = 3000
+MAX_CONTEXT_CHARS = 3500
 
 
 class WorkflowError(Exception):
@@ -228,9 +229,11 @@ def build_messages(
 
     parts = ["# CLIENT BRIEF (provided by the consultant)\n" + format_brief(brief)]
 
-    for dep in step.inputs:
+        for dep in step.inputs:
         text = (outputs.get(dep) or "").strip()
         if text:
+            if len(text) > MAX_CONTEXT_CHARS:
+                text = text[:MAX_CONTEXT_CHARS] + "\n...[truncated]"
             parts.append(f"# APPROVED OUTPUT: {get_step(dep).title}\n{text}")
 
     if step.uses_data:
