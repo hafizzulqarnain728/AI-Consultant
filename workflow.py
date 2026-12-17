@@ -16,8 +16,8 @@ from dataclasses import dataclass, field
 import pandas as pd
 from groq import APIError, Groq, RateLimitError
 
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
-AVAILABLE_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+DEFAULT_MODEL = "openai/gpt-oss-120b"
+AVAILABLE_MODELS = ["openai/gpt-oss-120b"]
 
 MAX_DATA_SUMMARY_CHARS = 6000
 
