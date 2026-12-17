@@ -17,10 +17,12 @@ import pandas as pd
 from groq import APIError, Groq, RateLimitError
 
 DEFAULT_MODEL = "openai/gpt-oss-120b"
-AVAILABLE_MODELS = ["openai/gpt-oss-120b"]
+AVAILABLE_MODELS = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
 
+# Keep each request small enough for Groq's free-tier tokens-per-minute limit.
 MAX_DATA_SUMMARY_CHARS = 3000
-MAX_CONTEXT_CHARS = 3500
+MAX_CONTEXT_CHARS = 3500  # per earlier step passed forward as context
+MAX_OUTPUT_TOKENS = 2000
 
 
 class WorkflowError(Exception):
@@ -229,7 +231,7 @@ def build_messages(
 
     parts = ["# CLIENT BRIEF (provided by the consultant)\n" + format_brief(brief)]
 
-        for dep in step.inputs:
+    for dep in step.inputs:
         text = (outputs.get(dep) or "").strip()
         if text:
             if len(text) > MAX_CONTEXT_CHARS:
@@ -286,7 +288,7 @@ def run_step(
                 model=model,
                 messages=messages,
                 temperature=0.3,
-                max_tokens=2500,
+                max_tokens=MAX_OUTPUT_TOKENS,
             )
             text = (response.choices[0].message.content or "").strip()
             if not text:
